@@ -8,7 +8,7 @@ import { useGetMyCommunities } from "@/hooks/communities/useGetMyCommunities";
 import { fetchCommunity } from "@/hooks/communities/useGetCommunity";
 import { fetchMessages } from "@/hooks/messages/useGetMessages";
 import { readLandingHint } from "@/lib/landingHint";
-import { isPublicRoute } from "@/lib/routes";
+import { HOME_AFTER_LOGIN, isGuestOnlyRoute, isPublicRoute } from "@/lib/routes";
 
 interface IProps {
   children: React.ReactNode;
@@ -27,6 +27,7 @@ const AuthGate = ({ children }: IProps) => {
   const queryClient = useQueryClient();
   const isAdminRoute = pathname === ADMIN_ROUTE || !!pathname?.startsWith(`${ADMIN_ROUTE}/`);
   const mustRedirectToAdmin = isAuthorized && !!profile?.is_admin && !isAdminRoute && !isPublic;
+  const mustLeaveGuestRoute = isAuthorized && !!profile && isGuestOnlyRoute(pathname);
 
   useEffect(() => {
     if (authStatus === "out" && !isPublic) {
@@ -55,6 +56,13 @@ const AuthGate = ({ children }: IProps) => {
     }
   }, [mustRedirectToAdmin, replace]);
 
+  useEffect(() => {
+    if (mustLeaveGuestRoute) {
+      replace(HOME_AFTER_LOGIN);
+    }
+  }, [mustLeaveGuestRoute, replace]);
+
+  if (mustLeaveGuestRoute) return null;
   if (isPublic) return <>{children}</>;
   if (!isAuthorized) return null;
   if (profileLoading) return null;

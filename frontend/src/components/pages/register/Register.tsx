@@ -548,7 +548,7 @@ const Register = () => {
           <div className={css.hint}>
             <ShieldCheck size={16} className={css.hintIcon} />
             <p>
-              Мы проверяем вашу почту, но каждое сообщение отображается как{" "}
+              Почта нужна только для входа. В чатах вас видно как{" "}
               <strong>Аноним #XXXX</strong> — никто не видит ваше настоящее имя.
             </p>
           </div>
