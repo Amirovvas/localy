@@ -29,6 +29,8 @@ import {
   type CommunityCategory,
 } from "@/hooks/communities/useGetCommunities";
 import { useRegister } from "@/hooks/auth/useRegister";
+import { useLogin } from "@/hooks/auth/useLogin";
+import { HOME_AFTER_LOGIN } from "@/lib/routes";
 
 type PlaceField = "universities" | "schools" | "districts" | "complexes";
 
@@ -83,6 +85,8 @@ const NEARBY_COUNT = 6;
 const Register = () => {
   const { push } = useRouter();
   const registerMutation = useRegister();
+  const loginMutation = useLogin();
+  const isSubmitting = registerMutation.isPending || registerMutation.isSuccess;
   const {
     data: communities,
     isLoading: communitiesLoading,
@@ -224,7 +228,14 @@ const Register = () => {
         communityIds,
       },
       {
-        onSuccess: () => push("/login"),
+        onSuccess: () =>
+          loginMutation.mutate(
+            { email: data.email, password: data.password },
+            {
+              onSuccess: () => push(HOME_AFTER_LOGIN),
+              onError: () => push("/login"),
+            },
+          ),
       },
     );
   };
@@ -514,7 +525,7 @@ const Register = () => {
                   type="button"
                   className={css.backButton}
                   onClick={() => setStep(step - 1)}
-                  disabled={registerMutation.isPending}
+                  disabled={isSubmitting}
                 >
                   <ArrowLeft size={16} />
                   Назад
@@ -527,8 +538,8 @@ const Register = () => {
                   <ArrowRight size={16} />
                 </button>
               ) : (
-                <button type="submit" className={css.button} disabled={registerMutation.isPending}>
-                  {registerMutation.isPending ? "Создаём аккаунт..." : "Создать аккаунт"}
+                <button type="submit" className={css.button} disabled={isSubmitting}>
+                  {isSubmitting ? "Создаём аккаунт..." : "Создать аккаунт"}
                 </button>
               )}
             </div>

@@ -1,11 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { api } from "../api/api";
 
 interface IResponse {
   message: string;
-  user: IUser;
-}
-interface IUser {
   user: {
     id: number;
     email: string;
@@ -19,7 +16,7 @@ export const useLogin = () => {
     mutationKey: ["login"],
     mutationFn: async (body: { password: string; email: string }) => {
       const response = await api.post<IResponse>("/auth/login", body);
-      return response.data.user;
+      return response.data;
     },
     onSuccess: (res) => {
       localStorage.setItem("accessToken", res.accessToken);
